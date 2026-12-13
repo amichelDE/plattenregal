@@ -1,11 +1,12 @@
 // Plattenregal – Service Worker
 // Bei jedem Update die Versionsnummer hier UND in index.html (APP_VERSION) erhöhen.
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = 'plattenregal-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  // cache: 'reload' holt die Dateien frisch vom Server, nicht aus dem Browser-Zwischenspeicher
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', e => {

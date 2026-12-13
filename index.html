@@ -40,7 +40,20 @@ header .gear{margin-left:auto;flex:none;width:46px;height:46px;border-radius:23p
 .sb label{font-size:14px;color:#cfcac2}
 .q{display:flex;gap:8px}
 .q input{flex:1;height:54px;border-radius:12px;border:0;padding:0 16px;font-size:19px;background:#fff;color:#161616}
-.q button{height:54px;width:54px;border-radius:12px;border:0;background:#333;color:#fff;font-size:18px}
+.q button,.q .cam{height:54px;width:54px;border-radius:12px;border:0;background:#333;color:#fff;font-size:18px;flex:none}
+.q .cam{background:var(--yel);color:#161616;display:grid;place-items:center;cursor:pointer}
+.q .cam svg{width:26px;height:26px}
+.vis{background:var(--card);border-radius:14px;padding:12px;margin-bottom:18px;display:grid;gap:10px}
+.vis .top{display:grid;grid-template-columns:84px 1fr 44px;gap:12px;align-items:center}
+.vis .top img{width:84px;height:84px;object-fit:cover;border-radius:8px}
+.vis h2{margin:0;font-size:20px;line-height:1.2}
+.vis h2.yes{color:var(--redk)}
+.vis p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.vis .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.vis .card{background:var(--bg)}
+.vis .tag{font-size:12px;font-weight:700;color:var(--redk)}
+.vdup{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center}
+.vdup img{width:56px;height:56px;object-fit:cover;border-radius:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips button{height:36px;padding:0 14px;border-radius:18px;border:1px solid #444;background:transparent;color:#ddd;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#161616;font-weight:600}
@@ -115,7 +128,7 @@ main .w{padding-top:16px;padding-bottom:120px}
 
 <section class="sb"><div class="w">
   <label for="q">Hab ich die schon? Künstler, Titel, Label oder Nummer</label>
-  <div class="q"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="z. B. Puhdys"><button id="qx" type="button" aria-label="Suche leeren">✕</button></div>
+  <div class="q"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="z. B. Puhdys"><button id="qx" type="button" aria-label="Suche leeren">✕</button><label class="cam" for="qpic" aria-label="Per Foto suchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg></label><input id="qpic" type="file" accept="image/*" capture="environment" hidden></div>
   <div class="chips" id="chips">
     <button type="button" data-f="" aria-pressed="true">Alle</button>
     <button type="button" data-f="LP" aria-pressed="false">LP</button>
@@ -127,6 +140,7 @@ main .w{padding-top:16px;padding-bottom:120px}
 
 <main><div class="w">
   <div id="msg"></div>
+  <section class="vis" id="vis" hidden aria-live="polite"></section>
   <p class="hit" id="hit"></p>
   <p class="sub" id="hitsub"></p>
   <div class="grid" id="grid"></div>
@@ -149,6 +163,7 @@ main .w{padding-top:16px;padding-bottom:120px}
       </div>
     </div>
     <p class="st" id="ast"></p>
+    <div class="dup vdup" id="vdup" hidden></div>
 
     <div class="ds" id="ds" hidden>
       <div class="q"><input id="dq" type="search" enterkeyhint="search" placeholder="Bei Discogs suchen: Künstler Titel"><button type="button" id="dgo">Suchen</button></div>
@@ -210,10 +225,40 @@ main .w{padding-top:16px;padding-bottom:120px}
 
 <script>
 {
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=v=>String(v??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').replace(/^the\s+/,'').trim();
+/* ---------- Bildvergleich: Fingerabdruck aus Farben, Kanten und Farbtönen (läuft nur auf dem Handy) ---------- */
+const FP={N:48,V:1,S:[.8,.7],Q:[.86,.78,.7,.62],cv:null,
+  px(im,scale){const N=this.N,c=this.cv||(this.cv=document.createElement('canvas'));c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});
+    const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,s=Math.min(w,h)*scale;x.drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,N,N);return x.getImageData(0,0,N,N).data},
+  l2(v){let s=0;for(const a of v)s+=a*a;s=Math.sqrt(s)||1;return v.map(a=>a/s)},
+  make(im,scale){const N=this.N,d=this.px(im,scale),g=new Float32Array(N*N);
+    for(let i=0;i<N*N;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+    const C=6,cs=N/C,A=[];
+    for(let ch=0;ch<3;ch++){const v=[];for(let cy=0;cy<C;cy++)for(let cx=0;cx<C;cx++){let s=0;for(let y=cy*cs;y<(cy+1)*cs;y++)for(let x=cx*cs;x<(cx+1)*cs;x++)s+=d[(y*N+x)*4+ch];v.push(s/(cs*cs))}
+      const m=v.reduce((a,b)=>a+b)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)+8;for(const a of v)A.push((a-m)/sd)}
+    const H=4,hs=N/H,B=new Array(H*H*8).fill(0);
+    for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const gx=g[y*N+x+1]-g[y*N+x-1],gy=g[(y+1)*N+x]-g[(y-1)*N+x],m=Math.hypot(gx,gy);if(m<4)continue;
+      let a=Math.atan2(gy,gx);if(a<0)a+=Math.PI;B[(Math.floor(y/hs)*H+Math.floor(x/hs))*8+Math.min(7,Math.floor(a/Math.PI*8))]+=m}
+    const Ch=new Array(15).fill(0);
+    for(let i=0;i<N*N;i++){const r=d[i*4]/255,gg=d[i*4+1]/255,b=d[i*4+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx?(mx-mn)/mx:0;
+      if(sat>.2&&mx>.15){let hh=mx===r?((gg-b)/(mx-mn))%6:mx===gg?(b-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;if(hh<0)hh+=6;Ch[Math.floor(hh*2)%12]+=sat}else Ch[12+(mx>.66?0:mx>.33?1:2)]+=.5}
+    return [...this.l2(A),...this.l2(B.map(Math.sqrt)),...this.l2(Ch.map(a=>Math.sqrt(a/(N*N)))).map(a=>a*.6)].map(a=>Math.round(a*1000)/1000)},
+  sim(a,b){if(!a||!b||a.length!==b.length)return 0;let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s/2.36},
+  best(qs,fps){let m=0;for(const q of qs)for(const f of fps){const v=this.sim(q,f);if(v>m)m=v}return m}
+};
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+async function fpOf(src){const im=await loadImg(src);return FP.S.map(s=>FP.make(im,s))}
+async function rank(src,exclude){
+  const im=await loadImg(src),qs=FP.Q.map(s=>FP.make(im,s));
+  const pool=items.filter(r=>r!==exclude&&Array.isArray(r.fp)&&r.fpv===FP.V);
+  const sc=pool.map(r=>({r,v:FP.best(qs,r.fp)})).sort((a,b)=>b.v-a.v);
+  const top=sc[0]?sc[0].v:0,gap=top-(sc[1]?sc[1].v:0);
+  return {sc,pool:pool.length,strong:top>=.70&&gap>=.15,weak:top>=.6};
+}
+
 const FIELDS={fa:'artist',ft:'title',fy:'year',ff:'format',fl:'label',fc:'catno',fo:'country',fg:'genre',fz:'cond',fn:'note'};
 const DEMO=[
 {id:'d1',artist:'Pink Floyd',title:'The Dark Side Of The Moon',year:'1973',format:'LP',label:'Harvest',catno:'1C 064-05 249',genre:'Rock'},
@@ -287,11 +332,12 @@ function setCover(){
   $('#ai').hidden=!(S.akey&&cur.img);
   $('#dlk').innerHTML=cur.discogs?`Verknüpft mit Discogs: <a class="dlink" href="${esc(cur.discogs)}" target="_blank" rel="noopener">Eintrag ansehen</a>`:'';
 }
-function openForm(r){
+function openForm(r,presetImg){
   edit=r&&!String(r.id).startsWith('d')?r:null;
   const v=r||{};
   for(const [k,f] of Object.entries(FIELDS))$('#'+k).value=v[f]||(k==='ff'?'LP':'');
-  cur={img:v.img||'',remote:v.remote||'',discogs:v.discogs||''};
+  cur={img:presetImg||v.img||'',remote:v.remote||'',discogs:v.discogs||''};
+  $('#vdup').hidden=true;$('#vdup').innerHTML='';
   $('#fmh').textContent=edit?'Platte bearbeiten':r?'Beispiel übernehmen':'Platte erfassen';
   $('#fdel').hidden=!edit;$('#fdel').textContent='Löschen';$('#fdel').dataset.s='';
   $('#ast').textContent='';$('#dst').textContent='';$('#dr').innerHTML='';$('#dq').value='';
@@ -308,8 +354,14 @@ function shrink(blob,max=640){return new Promise((res,rej)=>{const u=URL.createO
 async function takePic(e){
   const f=e.target.files[0];e.target.value='';if(!f)return;
   $('#ast').textContent='Foto wird verkleinert …';
-  try{cur.img=await shrink(f);setCover();$('#ast').textContent=S.akey?'Foto übernommen. „Cover erkennen“ füllt die Felder aus.':S.discogs?'Foto übernommen. Jetzt Künstler und Titel bei Discogs suchen.':'Foto übernommen.'}
+  try{cur.img=await shrink(f);setCover();$('#ast').textContent=S.akey?'Foto übernommen. „Cover erkennen“ füllt die Felder aus.':S.discogs?'Foto übernommen. Jetzt Künstler und Titel bei Discogs suchen.':'Foto übernommen.';lookAlike()}
   catch{$('#ast').textContent='Das Foto ließ sich nicht lesen. Bitte noch einmal versuchen.'}
+}
+async function lookAlike(){
+  const box=$('#vdup');box.hidden=true;box.innerHTML='';if(!cur.img)return;
+  try{const r=await rank(cur.img,edit);if(!r.strong)return;const m=r.sc[0].r;
+    box.innerHTML=`<img src="${esc(m.img)}" alt=""><span>Das Cover sieht aus wie <b>${esc(m.artist)} – ${esc(m.title)}</b>${m.year?' ('+esc(m.year)+')':''}. Ist die schon in der Sammlung?</span>`;box.hidden=false;
+  }catch{}
 }
 $('#pic').addEventListener('change',takePic);$('#pic2').addEventListener('change',takePic);
 $('#fa').addEventListener('input',checkDup);$('#ft').addEventListener('input',checkDup);
@@ -382,9 +434,13 @@ $('#fm').addEventListener('submit',async e=>{
   e.preventDefault();
   const r=edit?{...edit}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),added:Date.now()};
   for(const [k,f] of Object.entries(FIELDS))r[f]=$('#'+k).value.trim();
+  const newImg=r.img!==cur.img;
   r.img=cur.img;r.remote=cur.img?'':cur.remote;r.discogs=cur.discogs;r.changed=Date.now();
   const b=$('#save');b.disabled=true;b.textContent='Speichert …';
-  try{await put(r);ok=true;
+  try{
+    if(!r.img){delete r.fp;delete r.fpv}
+    else if(newImg||!r.fp||r.fpv!==FP.V){try{r.fp=await fpOf(r.img);r.fpv=FP.V}catch{}}
+    await put(r);ok=true;
     if(edit)items[items.indexOf(edit)]=r;else items.push(r);
     hide($('#ov'));render();
   }catch{$('#ast').textContent='Speichern hat nicht geklappt. Ist das Handy-Speicher voll?'}
@@ -403,6 +459,30 @@ $('#q').addEventListener('input',()=>{shown=120;render()});
 $('#qx').addEventListener('click',()=>{$('#q').value='';shown=120;render();$('#q').focus()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filt=b.dataset.f;for(const x of $('#chips').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);shown=120;render()});
 $('#sort').addEventListener('change',render);
+
+/* ---------- Per Foto suchen ---------- */
+let visImg='';
+const cardHtml=(r,tag)=>`<button class="card" type="button" data-id="${esc(r.id)}"><div class="cv">${cover(r)}</div>${tag?`<span class="tag">${esc(tag)}</span>`:''}<b>${esc(r.artist)}</b><span class="t">${esc(r.title)}</span><small>${esc([r.year,r.format,r.label].filter(Boolean).join(' · '))}</small></button>`;
+$('#qpic').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const v=$('#vis');v.hidden=false;v.innerHTML='<p>Foto wird mit der Sammlung verglichen …</p>';window.scrollTo({top:0});
+  try{
+    visImg=await shrink(f);
+    await fpReady;
+    const r=await rank(visImg,null);
+    let h,sub,list=[];
+    if(!r.pool){h='Noch nichts zum Vergleichen';sub='Die Foto-Suche vergleicht nur mit Platten, bei denen ein eigenes Cover-Foto gespeichert ist.'}
+    else if(r.strong){h='Ja – die ist schon in der Sammlung';sub='Bitte kurz mit dem Foto vergleichen.';list=r.sc.slice(0,1).map(x=>cardHtml(x.r,'Sehr ähnlich'))}
+    else if(r.weak){h='Vielleicht – bitte vergleichen';sub='Kein eindeutiger Treffer. Das sind die ähnlichsten Cover:';list=r.sc.slice(0,3).filter(x=>x.v>=.55).map(x=>cardHtml(x.r,x.v>=.7?'Ähnlich':'Etwas ähnlich'))}
+    else{h='Wahrscheinlich nicht in der Sammlung';sub='Kein ähnliches Cover gefunden.'}
+    v.innerHTML=`<div class="top"><img src="${esc(visImg)}" alt="Dein Foto"><div><h2 class="${r.strong?'yes':''}">${esc(h)}</h2><p>${esc(sub)}</p></div><button type="button" class="x" id="visx" aria-label="Foto-Suche schließen">✕</button></div>${list.length?`<div class="grid">${list.join('')}</div>`:''}<p>Verglichen mit ${r.pool} Platten mit eigenem Foto. Platten ohne Foto findet nur die Textsuche.</p><div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn r" type="button" id="visadd">Als neue Platte erfassen</button></div>`;
+  }catch{v.innerHTML='<div class="top"><div></div><p>Das Foto ließ sich nicht auswerten. Bitte noch einmal versuchen.</p><button type="button" class="x" id="visx" aria-label="Schließen">✕</button></div>'}
+});
+$('#vis').addEventListener('click',e=>{
+  if(e.target.closest('#visx')){$('#vis').hidden=true;$('#vis').innerHTML='';return}
+  if(e.target.closest('#visadd')){openForm(null,visImg);lookAlike();return}
+  const c=e.target.closest('.card');if(c){const r=items.find(x=>x.id===c.dataset.id);if(r)openForm(r)}
+});
 $('#more').addEventListener('click',()=>{shown+=120;render()});
 
 /* ---------- Einstellungen & Sicherung ---------- */
@@ -420,7 +500,7 @@ async function give(name,text,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'heruntergeladen';
 }
 $('#exj').addEventListener('click',async()=>{const m=$('#bkmsg');if(!items.length){m.textContent='Noch nichts zu sichern.';return}
-  const how=await give(`plattenregal-sicherung-${stamp()}.json`,JSON.stringify({app:'plattenregal',v:1,saved:Date.now(),items}),'application/json');
+  const how=await give(`plattenregal-sicherung-${stamp()}.json`,JSON.stringify({app:'plattenregal',v:1,saved:Date.now(),items:items.map(({fp,fpv,...r})=>r)}),'application/json');
   if(how){S.lastBackup=Date.now();saveS();m.textContent=`Sicherung ${how}. Die Datei gut aufheben (z. B. per Mail an dich schicken).`;render()}else m.textContent='Abgebrochen.'});
 $('#exc').addEventListener('click',async()=>{const m=$('#bkmsg');if(!items.length){m.textContent='Noch nichts zu exportieren.';return}
   const cols=['artist','title','year','format','label','catno','country','cond','genre','note','discogs'],q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
@@ -435,15 +515,24 @@ $('#imp').addEventListener('change',async e=>{
       c.added=Number(r.added)||Date.now();c.img=typeof r.img==='string'&&r.img.startsWith('data:image/')?r.img:'';
       await put(c);const i=items.findIndex(x=>x.id===c.id);if(i>=0){items[i]=c;u++}else{items.push(c);n++}
       if((n+u)%50===0)m.textContent=`Wird eingespielt … ${n+u} von ${arr.length}`;}
-    m.textContent=`Sicherung eingespielt: ${n} neue, ${u} aktualisierte Platten.`;render();
+    m.textContent=`Sicherung eingespielt: ${n} neue, ${u} aktualisierte Platten.`;render();fpReady=fillFp();
   }catch{m.textContent='Diese Datei ist keine Plattenregal-Sicherung – oder der Speicher ist voll.'}
 });
 
 /* ---------- Start ---------- */
+let fpReady=Promise.resolve();
+async function fillFp(){
+  for(const r of items){
+    if(!r.img||(Array.isArray(r.fp)&&r.fpv===FP.V))continue;
+    try{r.fp=await fpOf(r.img);r.fpv=FP.V;await put(r)}catch{}
+    await new Promise(res=>setTimeout(res,0));
+  }
+}
 render();
 (async()=>{
   try{items=(await tx('readonly',s=>s.getAll()))||[]}catch{ok=false;items=[]}
   loaded=true;render();
+  fpReady=fillFp();
   try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch{}
 })();
 window.addEventListener('online',render);window.addEventListener('offline',render);
