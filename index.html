@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plattenregal</title>
+<meta name="theme-color" content="#d93a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plattenregal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#161616,#f1efea);--mut:light-dark(#666,#a3a09a);--line:light-dark(#e4e2de,#2e2e2e);--card:light-dark(#f4f3f0,#1d1d1d);--red:#d93a24;--redk:light-dark(#b52a17,#ff6a50);--yel:#ffcf2e;--vin:#141414}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button,label.btn{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.w{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--red);color:#fff;padding-top:env(safe-area-inset-top)}
+header .w{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px}
+header h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+header p{margin:2px 0 0;font-size:15px;opacity:.92}
+header .gear{margin-left:auto;flex:none;width:46px;height:46px;border-radius:23px;border:0;background:#0002;color:#fff;font-size:22px}
+.rec{flex:none;width:56px;height:56px;border-radius:50%;background:repeating-radial-gradient(circle,#1b1b1b 0 2px,#262626 2px 4px);display:grid;place-items:center}
+.rec i{width:22px;height:22px;border-radius:50%;background:var(--yel);position:relative}
+.rec i::after{content:"";position:absolute;inset:0;margin:auto;width:5px;height:5px;border-radius:50%;background:var(--vin)}
+
+.upd{background:var(--yel);color:#161616;border:0;width:100%;padding:12px 16px;font-weight:700;font-size:16px}
+
+.sb{background:var(--vin);color:#fff;position:sticky;top:0;z-index:5}
+.sb .w{padding-top:12px;padding-bottom:12px;display:grid;gap:10px}
+.sb label{font-size:14px;color:#cfcac2}
+.q{display:flex;gap:8px}
+.q input{flex:1;height:54px;border-radius:12px;border:0;padding:0 16px;font-size:19px;background:#fff;color:#161616}
+.q button{height:54px;width:54px;border-radius:12px;border:0;background:#333;color:#fff;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips button{height:36px;padding:0 14px;border-radius:18px;border:1px solid #444;background:transparent;color:#ddd;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#161616;font-weight:600}
+.chips select{height:36px;border-radius:18px;border:1px solid #444;background:#141414;color:#ddd;padding:0 10px;font-size:14px;margin-left:auto}
+
+main .w{padding-top:16px;padding-bottom:120px}
+.hit{font-size:21px;font-weight:800;margin:0 0 4px}
+.hit.yes{color:var(--redk)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.note{border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.note.y{background:var(--yel);color:#161616}
+.note.r{background:#ffe3dd;color:#5a1408}
+.note button{border:0;background:#0001;border-radius:8px;padding:6px 10px;margin-top:6px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;align-content:start;gap:2px;padding:8px;border-radius:12px;background:var(--card)}
+.card:focus-visible{outline:3px solid var(--yel)}
+.cv{aspect-ratio:1;border-radius:6px;overflow:hidden;margin-bottom:6px;background:#222;display:grid;place-items:center}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.disc{width:86%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#191919 0 2px,#242424 2px 4px);display:grid;place-items:center}
+.disc span{width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#161616}
+.card b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.card .t{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.card small{font-size:13px;color:var(--mut)}
+.more{display:block;margin:20px auto 0;height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:transparent}
+.add{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;height:58px;padding:0 22px;border-radius:29px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 18px #0004}
+
+.ov{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:end center}
+.sheet{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px 16px max(20px,env(safe-area-inset-bottom));display:grid;gap:12px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+@media(min-width:700px){.ov{place-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0;font-size:23px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:22px;flex:none}
+.ph{display:grid;grid-template-columns:116px 1fr;gap:12px;align-items:center}
+.ph .cv{margin:0}
+.col{display:grid;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.r{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.btn:disabled{opacity:.55}
+.st{font-size:14px;color:var(--mut);min-height:1.2em;margin:0}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:grid;gap:3px;font-size:14px;color:var(--mut)}
+.f .full{grid-column:1/-1}
+.f input,.f select,.f textarea{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;color:var(--ink);width:100%}
+.f textarea{height:72px;padding:10px 12px}
+.ds{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}
+.ds .q input{height:46px;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ds .q button{height:46px;width:auto;padding:0 14px;background:var(--ink);color:var(--bg)}
+.dr{display:grid;gap:6px;max-height:330px;overflow:auto}
+.dr button{all:unset;cursor:pointer;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;padding:6px;border-radius:8px;background:var(--card)}
+.dr img,.dr .ni{width:52px;height:52px;border-radius:4px;object-fit:cover;background:#333}
+.dr b{font-size:14px;line-height:1.25;display:block}
+.dr small{font-size:13px;color:var(--mut);display:block}
+.dup{background:var(--yel);color:#161616;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600}
+.act{display:flex;gap:10px;flex-wrap:wrap}
+.act .r{flex:1;height:52px}
+.del{color:var(--redk)}
+.set{display:grid;gap:14px}
+.set h3{margin:6px 0 0;font-size:17px}
+.set p{margin:0;font-size:14px;color:var(--mut)}
+.set .row{display:flex;flex-wrap:wrap;gap:10px}
+.dlink{color:var(--redk);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<header><div class="w">
+  <div class="rec" aria-hidden="true"><i></i></div>
+  <div><h1>Plattenregal</h1><p id="count">Sammlung wird geladen …</p></div>
+  <button class="gear" id="gear" type="button" aria-label="Einstellungen und Sicherung">⚙</button>
+</div></header>
+<button class="upd" id="upd" type="button" hidden>Neue Version verfügbar – hier tippen zum Aktualisieren</button>
+
+<section class="sb"><div class="w">
+  <label for="q">Hab ich die schon? Künstler, Titel, Label oder Nummer</label>
+  <div class="q"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="z. B. Puhdys"><button id="qx" type="button" aria-label="Suche leeren">✕</button></div>
+  <div class="chips" id="chips">
+    <button type="button" data-f="" aria-pressed="true">Alle</button>
+    <button type="button" data-f="LP" aria-pressed="false">LP</button>
+    <button type="button" data-f="Single" aria-pressed="false">Single</button>
+    <button type="button" data-f="EP" aria-pressed="false">EP</button>
+    <select id="sort" aria-label="Sortierung"><option value="a">Künstler A–Z</option><option value="t">Titel A–Z</option><option value="y">Jahr</option><option value="n">Zuletzt erfasst</option></select>
+  </div>
+</div></section>
+
+<main><div class="w">
+  <div id="msg"></div>
+  <p class="hit" id="hit"></p>
+  <p class="sub" id="hitsub"></p>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" type="button" hidden>Mehr zeigen</button>
+</div></main>
+<button class="add" id="add" type="button">+ Platte erfassen</button>
+
+<!-- Erfassen / Bearbeiten -->
+<div class="ov" id="ov" hidden>
+  <form class="sheet" id="fm" autocomplete="off">
+    <h2><span id="fmh">Platte erfassen</span><button type="button" class="x" data-close aria-label="Schließen">✕</button></h2>
+    <div class="ph">
+      <div class="cv" id="fcv"></div>
+      <div class="col">
+        <label class="btn p" for="pic">Cover fotografieren</label>
+        <input id="pic" type="file" accept="image/*" capture="environment" hidden>
+        <label class="btn" for="pic2">Foto aus Galerie</label>
+        <input id="pic2" type="file" accept="image/*" hidden>
+        <button class="btn" type="button" id="ai" hidden>Cover erkennen (KI)</button>
+      </div>
+    </div>
+    <p class="st" id="ast"></p>
+
+    <div class="ds" id="ds" hidden>
+      <div class="q"><input id="dq" type="search" enterkeyhint="search" placeholder="Bei Discogs suchen: Künstler Titel"><button type="button" id="dgo">Suchen</button></div>
+      <p class="st" id="dst"></p>
+      <div class="dr" id="dr"></div>
+    </div>
+
+    <div class="f">
+      <label class="full">Künstler<input id="fa" required></label>
+      <label class="full">Titel<input id="ft" required></label>
+      <label>Jahr<input id="fy" inputmode="numeric" maxlength="4"></label>
+      <label>Format<select id="ff"><option>LP</option><option>Single</option><option>EP</option><option>Doppel-LP</option><option>Box</option><option>Sonstiges</option></select></label>
+      <label>Label<input id="fl"></label>
+      <label>Katalog-Nr.<input id="fc"></label>
+      <label>Land<input id="fo"></label>
+      <label>Genre<input id="fg"></label>
+      <label class="full">Zustand<select id="fz"><option value="">–</option><option>Mint (M)</option><option>Near Mint (NM)</option><option>Very Good Plus (VG+)</option><option>Very Good (VG)</option><option>Good (G)</option><option>Mäßig</option></select></label>
+      <label class="full">Notiz<textarea id="fn"></textarea></label>
+    </div>
+    <p class="st" id="dlk"></p>
+    <div class="dup" id="dup" hidden></div>
+    <div class="act">
+      <button class="btn r" type="submit" id="save">Speichern</button>
+      <button class="btn del" type="button" id="fdel" hidden>Löschen</button>
+    </div>
+  </form>
+</div>
+
+<!-- Einstellungen -->
+<div class="ov" id="sov" hidden>
+  <div class="sheet set">
+    <h2><span>Einstellungen</span><button type="button" class="x" data-close aria-label="Schließen">✕</button></h2>
+
+    <h3>Sicherung</h3>
+    <p>Die Sammlung liegt nur auf diesem Handy. Ab und zu eine Sicherung machen und z. B. per Mail oder auf den PC weitergeben – sonst ist bei Verlust des Handys alles weg.</p>
+    <div class="row">
+      <button class="btn p" id="exj" type="button">Sicherung erstellen</button>
+      <button class="btn" id="exc" type="button">Liste als Tabelle (CSV)</button>
+      <label class="btn" for="imp">Sicherung einspielen</label>
+      <input id="imp" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p class="st" id="bkmsg"></p>
+
+    <h3>Discogs-Suche</h3>
+    <p>Persönlicher Zugangsschlüssel von discogs.com (Einstellungen → Entwickler → „Generate new token“). Leer lassen = keine Discogs-Suche.</p>
+    <div class="f"><label class="full">Discogs-Token<input id="sdt" autocomplete="off" spellcheck="false"></label></div>
+
+    <h3>KI-Cover-Erkennung (optional)</h3>
+    <p>API-Schlüssel von console.anthropic.com. Leer lassen = kein KI-Knopf. Tipp: dort ein Ausgabenlimit setzen.</p>
+    <div class="f">
+      <label class="full">Anthropic-API-Schlüssel<input id="sak" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <label class="full">Modell<select id="sam"><option value="claude-sonnet-5-5">Sonnet 5.5 – genauer</option><option value="claude-haiku-5-5">Haiku 5.5 – billiger</option></select></label>
+    </div>
+    <div class="row"><button class="btn r" id="ssave" type="button">Einstellungen speichern</button></div>
+    <p class="st" id="smsg"></p>
+    <p>Version <span id="ver"></span> · Daten: <span id="usage">–</span></p>
+  </div>
+</div>
+
+<script>
+{
+const APP_VERSION='1.0.0';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=v=>String(v??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').replace(/^the\s+/,'').trim();
+const FIELDS={fa:'artist',ft:'title',fy:'year',ff:'format',fl:'label',fc:'catno',fo:'country',fg:'genre',fz:'cond',fn:'note'};
+const DEMO=[
+{id:'d1',artist:'Pink Floyd',title:'The Dark Side Of The Moon',year:'1973',format:'LP',label:'Harvest',catno:'1C 064-05 249',genre:'Rock'},
+{id:'d2',artist:'Karat',title:'Über sieben Brücken',year:'1979',format:'LP',label:'Amiga',catno:'8 55 691',genre:'Rock'},
+{id:'d3',artist:'Kraftwerk',title:'Autobahn',year:'1974',format:'LP',label:'Philips',catno:'6305 231',genre:'Electronic'},
+{id:'d4',artist:'Puhdys',title:'Alt wie ein Baum',year:'1976',format:'Single',label:'Amiga',catno:'4 56 213',genre:'Rock'},
+{id:'d5',artist:'Fleetwood Mac',title:'Rumours',year:'1977',format:'LP',label:'Warner Bros.',catno:'WB 56 344',genre:'Rock'},
+{id:'d6',artist:'Miles Davis',title:'Kind Of Blue',year:'1959',format:'LP',label:'Columbia',catno:'CL 1355',genre:'Jazz'}];
+
+let items=[],ok=true,loaded=false,filt='',shown=120,edit=null,cur={img:'',remote:'',discogs:''};
+let S={discogs:'',akey:'',model:'claude-sonnet-5-5',lastBackup:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pr-settings')||'{}'))}catch{}
+const saveS=()=>{try{localStorage.setItem('pr-settings',JSON.stringify(S))}catch{}};
+
+/* ---------- Speicher auf dem Handy (IndexedDB) ---------- */
+let dbp=null;
+const idb=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('plattenregal',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+async function tx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('p',mode);const rq=fn(t.objectStore('p'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const put=r=>tx('readwrite',s=>s.put(r));
+const del=id=>tx('readwrite',s=>s.delete(id));
+
+/* ---------- Anzeige ---------- */
+function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return `hsl(${Math.abs(h)%360} 80% 62%)`}
+const initials=a=>esc(String(a||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
+function cover(r){
+  if(r.img)return `<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async">`;
+  if(r.remote&&navigator.onLine&&/^https:\/\//.test(r.remote))return `<img src="${esc(r.remote)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+  return `<div class="disc"><span style="background:${color(r.artist||'')}">${initials(r.artist)}</span></div>`;
+}
+function query(){
+  const demo=loaded&&!items.length,src=demo?DEMO:items;
+  const words=norm($('#q').value).split(/\s+/).filter(Boolean);
+  const out=src.filter(r=>{
+    if(filt&&!(r.format||'').startsWith(filt)&&!(filt==='LP'&&r.format==='Doppel-LP'))return false;
+    if(!words.length)return true;
+    const hay=norm([r.artist,r.title,r.label,r.catno,r.year,r.genre,r.country,r.note].join(' '));
+    return words.every(w=>hay.includes(w));
+  });
+  const k=$('#sort').value,cmp=(a,b)=>norm(a).localeCompare(norm(b),'de');
+  out.sort(k==='t'?(a,b)=>cmp(a.title,b.title):k==='y'?(a,b)=>(a.year||'9999').localeCompare(b.year||'9999')||cmp(a.artist,b.artist):k==='n'?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>cmp(a.artist,b.artist)||(a.year||'').localeCompare(b.year||''));
+  return {out,demo,words};
+}
+function render(){
+  const {out,demo,words}=query();
+  $('#count').textContent=!loaded?'Sammlung wird geladen …':demo?'Noch keine Platte erfasst':items.length===1?'1 Platte in der Sammlung':`${items.length.toLocaleString('de-DE')} Platten in der Sammlung`;
+  let m='';
+  if(loaded&&!ok)m+='<div class="note r">Dieses Gerät erlaubt der App keinen Speicher. Bitte die App über das Symbol auf dem Startbildschirm öffnen, nicht im privaten Modus.</div>';
+  if(demo)m+='<div class="note y">Beispiel-Platten zum Ausprobieren. Sie verschwinden, sobald die erste eigene Platte gespeichert ist.</div>';
+  const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+  if(items.length>=20&&(days===null||days>=30))m+=`<div class="note y">${days===null?'Es gibt noch keine Sicherung.':`Letzte Sicherung vor ${days} Tagen.`} <br><button type="button" id="bknow">Jetzt sichern</button></div>`;
+  $('#msg').innerHTML=m;
+  const hit=$('#hit'),sub=$('#hitsub');
+  if(words.length){
+    hit.className='hit'+(out.length?' yes':'');
+    hit.textContent=out.length?(out.length===1?'Ja – 1 Treffer in der Sammlung':`Ja – ${out.length} Treffer in der Sammlung`):'Nicht in der Sammlung';
+    sub.textContent=out.length?'Tippen zeigt Pressung, Label und Zustand.':'Nichts gefunden. Vielleicht anders geschrieben? Ein einzelnes Wort reicht oft.';
+  }else{hit.textContent='';sub.textContent=''}
+  $('#grid').innerHTML=out.slice(0,shown).map(r=>`<button class="card" type="button" data-id="${esc(r.id)}"><div class="cv">${cover(r)}</div><b>${esc(r.artist)}</b><span class="t">${esc(r.title)}</span><small>${esc([r.year,r.format,r.label].filter(Boolean).join(' · '))}</small></button>`).join('');
+  const more=$('#more');more.hidden=out.length<=shown;more.textContent=`Mehr zeigen (${out.length-shown} weitere)`;
+}
+
+/* ---------- Fenster ---------- */
+function show(el){el.hidden=false;document.body.style.overflow='hidden'}
+function hide(el){el.hidden=true;if($('#ov').hidden&&$('#sov').hidden)document.body.style.overflow=''}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)hide(c.closest('.ov'));if(e.target.classList.contains('ov'))hide(e.target);if(e.target.id==='bknow'){openSettings()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const o of document.querySelectorAll('.ov:not([hidden])'))hide(o)});
+
+/* ---------- Erfassen ---------- */
+function setCover(){
+  $('#fcv').innerHTML=cur.img?`<img src="${esc(cur.img)}" alt="Cover">`:cur.remote&&navigator.onLine?`<img src="${esc(cur.remote)}" alt="Cover" referrerpolicy="no-referrer">`:'<div class="disc"><span style="background:var(--yel)">?</span></div>';
+  $('#ai').hidden=!(S.akey&&cur.img);
+  $('#dlk').innerHTML=cur.discogs?`Verknüpft mit Discogs: <a class="dlink" href="${esc(cur.discogs)}" target="_blank" rel="noopener">Eintrag ansehen</a>`:'';
+}
+function openForm(r){
+  edit=r&&!String(r.id).startsWith('d')?r:null;
+  const v=r||{};
+  for(const [k,f] of Object.entries(FIELDS))$('#'+k).value=v[f]||(k==='ff'?'LP':'');
+  cur={img:v.img||'',remote:v.remote||'',discogs:v.discogs||''};
+  $('#fmh').textContent=edit?'Platte bearbeiten':r?'Beispiel übernehmen':'Platte erfassen';
+  $('#fdel').hidden=!edit;$('#fdel').textContent='Löschen';$('#fdel').dataset.s='';
+  $('#ast').textContent='';$('#dst').textContent='';$('#dr').innerHTML='';$('#dq').value='';
+  $('#ds').hidden=!S.discogs;
+  setCover();checkDup();show($('#ov'));
+}
+function checkDup(){
+  const a=norm($('#fa').value),t=norm($('#ft').value),box=$('#dup');
+  const d=a&&t?items.filter(r=>r!==edit&&norm(r.artist)===a&&norm(r.title)===t):[];
+  box.hidden=!d.length;
+  if(d.length)box.textContent=`Achtung: „${$('#fa').value} – ${$('#ft').value}“ ist schon ${d.length}× in der Sammlung (${d.map(x=>[x.year,x.label,x.catno].filter(Boolean).join(', ')||'ohne Angaben').join(' / ')}).`;
+}
+function shrink(blob,max=640){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.74))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bild'))};im.src=u})}
+async function takePic(e){
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('#ast').textContent='Foto wird verkleinert …';
+  try{cur.img=await shrink(f);setCover();$('#ast').textContent=S.akey?'Foto übernommen. „Cover erkennen“ füllt die Felder aus.':S.discogs?'Foto übernommen. Jetzt Künstler und Titel bei Discogs suchen.':'Foto übernommen.'}
+  catch{$('#ast').textContent='Das Foto ließ sich nicht lesen. Bitte noch einmal versuchen.'}
+}
+$('#pic').addEventListener('change',takePic);$('#pic2').addEventListener('change',takePic);
+$('#fa').addEventListener('input',checkDup);$('#ft').addEventListener('input',checkDup);
+
+/* ---------- Discogs ---------- */
+const cleanArtist=a=>String(a||'').replace(/\s*\(\d+\)$/,'').replace(/\*$/,'').trim();
+function mapFormat(fm){const s=(fm||[]).join(' ');if(/Box Set/i.test(s))return 'Box';if(/\b2\s*×\s*LP|2xLP/i.test(s))return 'Doppel-LP';if(/\bLP\b/i.test(s))return 'LP';if(/\bEP\b/i.test(s))return 'EP';if(/7"|Single/i.test(s))return 'Single';return 'Sonstiges'}
+let dres=[];
+async function discogsSearch(){
+  const q=($('#dq').value||[$('#fa').value,$('#ft').value].join(' ')).trim(),st=$('#dst');
+  if(!q){st.textContent='Bitte Künstler oder Titel eintippen.';return}
+  if(!navigator.onLine){st.textContent='Kein Internet – die Discogs-Suche geht nur online. Felder bitte von Hand ausfüllen.';return}
+  $('#dq').value=q;st.textContent='Suche bei Discogs …';$('#dr').innerHTML='';
+  try{
+    const u=`https://api.discogs.com/database/search?type=release&per_page=20&q=${encodeURIComponent(q)}&token=${encodeURIComponent(S.discogs)}`;
+    const r=await fetch(u);
+    if(r.status===401){st.textContent='Discogs lehnt den Schlüssel ab. Bitte in den Einstellungen prüfen.';return}
+    if(r.status===429){st.textContent='Zu viele Suchen hintereinander. Bitte eine Minute warten.';return}
+    if(!r.ok)throw new Error(r.status);
+    dres=((await r.json()).results||[]).filter(x=>(x.format||[]).some(f=>/Vinyl|LP/i.test(f))||!(x.format||[]).length).slice(0,20);
+    if(!dres.length){st.textContent='Keine Schallplatte gefunden. Anders schreiben oder weniger Wörter versuchen.';return}
+    st.textContent=`${dres.length} Treffer – die passende Pressung antippen (Label, Nummer und Land vergleichen):`;
+    $('#dr').innerHTML=dres.map((x,i)=>{const [a,...t]=String(x.title||'').split(' - ');return `<button type="button" data-i="${i}">${x.thumb&&/^https:/.test(x.thumb)?`<img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="ni"></span>'}<span><b>${esc(cleanArtist(a))} – ${esc(t.join(' - '))}</b><small>${esc([x.year,(x.label||[])[0],x.catno,x.country].filter(Boolean).join(' · '))}</small><small>${esc((x.format||[]).join(', '))}</small></span></button>`}).join('');
+  }catch{st.textContent='Discogs ist gerade nicht erreichbar. Bitte später noch einmal versuchen.'}
+}
+$('#dgo').addEventListener('click',discogsSearch);
+$('#dq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();discogsSearch()}});
+$('#dr').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-i]');if(!b)return;const x=dres[+b.dataset.i];if(!x)return;
+  const [a,...t]=String(x.title||'').split(' - ');
+  const set=(id,v)=>{if(v)$('#'+id).value=v};
+  set('fa',cleanArtist(a));set('ft',t.join(' - '));set('fy',x.year&&x.year!=='0'?String(x.year):'');
+  set('fl',(x.label||[])[0]);set('fc',x.catno&&x.catno!=='none'?x.catno:'');set('fo',x.country);set('fg',(x.genre||[]).join(', '));
+  $('#ff').value=mapFormat(x.format);
+  cur.discogs=x.uri?'https://www.discogs.com'+x.uri:'';
+  if(!cur.img&&x.cover_image&&/^https:/.test(x.cover_image))cur.remote=x.cover_image;
+  $('#dr').innerHTML='';$('#dst').textContent='Übernommen. Bitte noch Zustand prüfen und speichern.';
+  setCover();checkDup();
+});
+
+/* ---------- KI-Erkennung (optional, eigener API-Schlüssel) ---------- */
+let busy=false;
+$('#ai').addEventListener('click',async()=>{
+  const st=$('#ast'),btn=$('#ai');
+  if(busy||!cur.img||!S.akey)return;
+  if(!navigator.onLine){st.textContent='Kein Internet – die Erkennung geht nur online.';return}
+  busy=true;btn.disabled=true;btn.textContent='Erkennt …';st.textContent='Das Cover wird gelesen (meist 5–15 Sekunden) …';
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
+  try{
+    const prompt='Das Bild zeigt das Cover oder Label einer Schallplatte. Bestimme die Platte. Antworte NUR mit einem JSON-Objekt ohne weiteren Text: {"artist":"","title":"","year":"","label":"","catno":"","genre":"","sicher":true}. "year" = Erscheinungsjahr (4 Ziffern). Was du nicht sicher erkennst, bleibt ein leerer String. "sicher" = false, wenn du raten musst.';
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-api-key':S.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:S.model,max_tokens:400,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:cur.img.split(',')[1]}},{type:'text',text:prompt}]}]})});
+    if(r.status===401){st.textContent='Der KI-Schlüssel wird abgelehnt. Bitte in den Einstellungen prüfen.';return}
+    if(r.status===429||r.status===529){st.textContent='Gerade überlastet. Bitte gleich noch einmal tippen.';return}
+    if(r.status===400||r.status===403){const j=await r.json().catch(()=>({}));st.textContent='Abgelehnt: '+(j.error&&j.error.message?j.error.message:'Guthaben oder Limit prüfen.');return}
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();const txt=(j.content||[]).map(c=>c.text||'').join('');
+    const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('json');
+    const d=JSON.parse(m[0]);let n=0;
+    for(const [k,f] of Object.entries({fa:'artist',ft:'title',fy:'year',fl:'label',fc:'catno',fg:'genre'})){const v=d[f];if(typeof v==='string'&&v.trim()&&!$('#'+k).value.trim()){$('#'+k).value=v.trim();n++}}
+    st.textContent=!n?'Nichts erkannt. Bitte von Hand eintragen.':d.sicher===false?'Vorschlag eingetragen – aber unsicher, bitte prüfen.':'Vorschlag eingetragen. Jahr und Label gelten fürs Album, nicht unbedingt für diese Pressung.';
+    checkDup();
+    if(n&&S.discogs){$('#dq').value=[$('#fa').value,$('#ft').value].join(' ');discogsSearch()}
+  }catch{st.textContent=ac.signal.aborted?'Keine Antwort nach 60 Sekunden. Bitte noch einmal versuchen.':'Erkennung hat nicht geklappt. Bitte von Hand eintragen.'}
+  finally{clearTimeout(tm);busy=false;btn.disabled=false;btn.textContent='Cover erkennen (KI)'}
+});
+
+/* ---------- Speichern / Löschen ---------- */
+$('#fm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const r=edit?{...edit}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),added:Date.now()};
+  for(const [k,f] of Object.entries(FIELDS))r[f]=$('#'+k).value.trim();
+  r.img=cur.img;r.remote=cur.img?'':cur.remote;r.discogs=cur.discogs;r.changed=Date.now();
+  const b=$('#save');b.disabled=true;b.textContent='Speichert …';
+  try{await put(r);ok=true;
+    if(edit)items[items.indexOf(edit)]=r;else items.push(r);
+    hide($('#ov'));render();
+  }catch{$('#ast').textContent='Speichern hat nicht geklappt. Ist das Handy-Speicher voll?'}
+  finally{b.disabled=false;b.textContent='Speichern'}
+});
+$('#fdel').addEventListener('click',async e=>{
+  const b=e.currentTarget;if(!b.dataset.s){b.dataset.s='1';b.textContent='Wirklich löschen?';return}
+  try{await del(edit.id)}catch{$('#ast').textContent='Löschen hat nicht geklappt.';return}
+  items=items.filter(x=>x!==edit);hide($('#ov'));render();
+});
+$('#add').addEventListener('click',()=>openForm(null));
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;openForm(items.find(x=>x.id===id)||DEMO.find(x=>x.id===id))});
+
+/* ---------- Suche & Filter ---------- */
+$('#q').addEventListener('input',()=>{shown=120;render()});
+$('#qx').addEventListener('click',()=>{$('#q').value='';shown=120;render();$('#q').focus()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filt=b.dataset.f;for(const x of $('#chips').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);shown=120;render()});
+$('#sort').addEventListener('change',render);
+$('#more').addEventListener('click',()=>{shown+=120;render()});
+
+/* ---------- Einstellungen & Sicherung ---------- */
+async function openSettings(){
+  $('#sdt').value=S.discogs;$('#sak').value=S.akey;$('#sam').value=S.model;$('#ver').textContent=APP_VERSION;$('#smsg').textContent='';
+  show($('#sov'));
+  try{const e=await navigator.storage.estimate();$('#usage').textContent=`${items.length} Platten, ca. ${Math.round((e.usage||0)/1048576)} MB`}catch{$('#usage').textContent=`${items.length} Platten`}
+}
+$('#gear').addEventListener('click',openSettings);
+$('#ssave').addEventListener('click',()=>{S.discogs=$('#sdt').value.trim();S.akey=$('#sak').value.trim();S.model=$('#sam').value;saveS();$('#smsg').textContent='Gespeichert.'});
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+async function give(name,text,type){
+  const file=new File([text],name,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return 'geteilt'}}catch(e){if(e&&e.name==='AbortError')return ''}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'heruntergeladen';
+}
+$('#exj').addEventListener('click',async()=>{const m=$('#bkmsg');if(!items.length){m.textContent='Noch nichts zu sichern.';return}
+  const how=await give(`plattenregal-sicherung-${stamp()}.json`,JSON.stringify({app:'plattenregal',v:1,saved:Date.now(),items}),'application/json');
+  if(how){S.lastBackup=Date.now();saveS();m.textContent=`Sicherung ${how}. Die Datei gut aufheben (z. B. per Mail an dich schicken).`;render()}else m.textContent='Abgebrochen.'});
+$('#exc').addEventListener('click',async()=>{const m=$('#bkmsg');if(!items.length){m.textContent='Noch nichts zu exportieren.';return}
+  const cols=['artist','title','year','format','label','catno','country','cond','genre','note','discogs'],q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const csv='﻿'+['Künstler;Titel;Jahr;Format;Label;Katalog-Nr.;Land;Zustand;Genre;Notiz;Discogs',...items.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n');
+  const how=await give(`plattenregal-liste-${stamp()}.csv`,csv,'text/csv');m.textContent=how?`Liste ${how} (öffnet sich in Excel).`:'Abgebrochen.'});
+$('#imp').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#bkmsg');
+  try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.items;if(!Array.isArray(arr))throw 0;
+    let n=0,u=0;
+    for(const r of arr){if(!r||typeof r!=='object'||!r.id)continue;
+      const c={};for(const k of ['id','artist','title','year','format','label','catno','country','cond','genre','note','discogs','remote'])c[k]=r[k]==null?'':String(r[k]);
+      c.added=Number(r.added)||Date.now();c.img=typeof r.img==='string'&&r.img.startsWith('data:image/')?r.img:'';
+      await put(c);const i=items.findIndex(x=>x.id===c.id);if(i>=0){items[i]=c;u++}else{items.push(c);n++}
+      if((n+u)%50===0)m.textContent=`Wird eingespielt … ${n+u} von ${arr.length}`;}
+    m.textContent=`Sicherung eingespielt: ${n} neue, ${u} aktualisierte Platten.`;render();
+  }catch{m.textContent='Diese Datei ist keine Plattenregal-Sicherung – oder der Speicher ist voll.'}
+});
+
+/* ---------- Start ---------- */
+render();
+(async()=>{
+  try{items=(await tx('readonly',s=>s.getAll()))||[]}catch{ok=false;items=[]}
+  loaded=true;render();
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch{}
+})();
+window.addEventListener('online',render);window.addEventListener('offline',render);
+
+/* ---------- Offline & Updates ---------- */
+if('serviceWorker' in navigator){
+  let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloading){reloading=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const offer=w=>{const b=$('#upd');b.hidden=false;b.onclick=()=>{b.textContent='Wird aktualisiert …';w.postMessage('update')}};
+    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+  }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
